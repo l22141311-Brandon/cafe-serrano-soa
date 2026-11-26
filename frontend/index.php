@@ -1,0 +1,99 @@
+<?php 
+session_start(); 
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Café Serrano - Inicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .producto { padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s; }
+        .producto:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+        .producto img { width: 100%; height: 180px; object-fit: cover; }
+        .producto-info { padding: 15px; text-align: center; display: flex; flex-direction: column; flex-grow: 1; }
+        .producto-info h3 { margin: 0 0 10px 0; }
+        .producto-info p { color: #666; font-size: 14px; margin-bottom: 10px; flex-grow: 1; }
+        .producto-info .precio { font-size: 18px; font-weight: bold; color: #3e2723; }
+        .stock-tag { font-size: 12px; color: #2a9d8f; font-weight: bold; margin-bottom: 10px; background: #e9f5f4; padding: 3px 8px; border-radius: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <input type="hidden" id="nombre-usuario-oculto" value="<?php echo isset($_SESSION['usuario_nombre']) ? $_SESSION['usuario_nombre'] : 'invitado'; ?>">
+
+    <nav>
+        <h1>☕ Café Serrano</h1>
+        <ul>
+            <li><a href="index.php">Inicio</a></li>
+            <li><a href="menu.php">Menú</a></li>
+            <?php if(isset($_SESSION['usuario_id'])): ?>
+                <li><a href="perfil.php">👤 Mi Perfil (<?php echo $_SESSION['usuario_nombre']; ?>)</a></li>
+                <?php if($_SESSION['usuario_rol'] == 'admin'): ?>
+                    <li><a href="admin_dashboard.php" style="color: #ffd700;">📊 Dashboard</a></li>
+                <?php elseif($_SESSION['usuario_rol'] == 'barista'): ?>
+                    <li><a href="admin.php" style="color: #ffd700;">👨‍🍳 Comandas</a></li>
+                <?php endif; ?>
+                <li><a href="php/logout.php" style="color: #ff9999;">Cerrar Sesión</a></li>
+            <?php else: ?>
+                <li><a href="login.php">Iniciar Sesión</a></li>
+            <?php endif; ?>
+            <li><a href="carrito.php">🛒 Mi Carrito</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <h2>EL MEJOR CAFÉ DE LA SIERRA</h2>
+        <p>Despierta tus sentidos con nuestro café de altura.</p>
+        <a href="menu.php" class="btn-principal">Ver Menú / Ordenar Ahora</a>
+    </header>
+
+    <section class="favoritos">
+        <h2>Nuestros Favoritos</h2>
+        <div class="productos" id="contenedor-favoritos">
+            <p style="text-align:center; width:100%;">Cargando favoritos...</p>
+        </div>
+    </section>
+    
+    <script src="js/notificaciones.js"></script>
+    <script src="js/carrito.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('http://localhost:8082/api/productos.php')
+                .then(response => response.json())
+                .then(productos => {
+                    const contenedor = document.getElementById('contenedor-favoritos');
+                    contenedor.innerHTML = '';
+
+                    if (productos.length === 0) {
+                        contenedor.innerHTML = '<p style="text-align:center; width:100%;">No hay favoritos disponibles.</p>';
+                        return;
+                    }
+
+                    const favoritos = productos.slice(0, 2);
+                    let html = '';
+
+                    favoritos.forEach(prod => {
+                        html += `
+                            <div class='producto'>
+                                <img src='${prod.imagen}' alt='${prod.nombre}' onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=500'">
+                                <div class='producto-info'>
+                                    <h3>${prod.nombre}</h3>
+                                    <p>${prod.descripcion}</p>
+                                    <span class='stock-tag'>Disponibles: ${prod.stock}</span>
+                                    <p class='precio'>$${prod.precio}</p>
+                                    <button onclick="agregarAlCarrito('${prod.nombre}', ${prod.precio})">Agregar al carrito</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    contenedor.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('contenedor-favoritos').innerHTML = '<p style="color:red; text-align:center; width:100%;">Error al cargar favoritos.</p>';
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: cafe_frontend
+    ports:
+      - "8000:80"
+    volumes:
+      - ./frontend:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - DB_NAME=cafe_serrano
+    depends_on:
+      - servicio_productos
+      - servicio_pedidos
+      - db
+
+  servicio_productos:
+    build: ./servicio_productos
+    container_name: cafe_servicio_productos
+    ports:
+      - "8082:80"
+    volumes:
+      - ./servicio_productos:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - DB_NAME=cafe_serrano
+    depends_on:
+      - db
+
+  servicio_pedidos:
+    build: ./servicio_pedidos
+    container_name: cafe_servicio_pedidos
+    ports:
+      - "8081:80"
+    volumes:
+      - ./servicio_pedidos:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - DB_NAME=cafe_serrano
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    container_name: cafe_serrano_db
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cafe_serrano
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:

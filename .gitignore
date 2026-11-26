@@ -1,0 +1,4 @@
+.env
+php/conexion.php
+img/productos/*
+!img/productos/default.jpg
