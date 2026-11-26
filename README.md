@@ -1,4 +1,4 @@
-**# Café Serrano - Sistema Web SOA
+## Café Serrano - Sistema Web SOA
 
 Proyecto final de la materia de Arquitectura Orientada a Servicios (SOA). Consiste en un e-commerce completo para una cafetería, dividido en una arquitectura de microservicios.
 
